@@ -1,0 +1,128 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Money Manager</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:18px;
+ background:#07120e;color:white;
+ font-family:Arial,sans-serif;
+}
+h1{color:#38d996;text-align:center}
+.sub{text-align:center;color:#aaa}
+.card{
+ background:#13251d;padding:17px;
+ border-radius:15px;margin:14px 0;
+ border:1px solid #244b38;
+}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+input,select,button{
+ width:100%;padding:13px;margin:7px 0;
+ border-radius:9px;border:1px solid #37634c;
+ font-size:16px;
+}
+input,select{background:#091710;color:white}
+button{
+ background:#15965e;color:white;
+ border:0;font-weight:bold;
+}
+.amount{font-size:23px;color:#38d996}
+small{color:#aaa}
+.item{
+ padding:10px;border-bottom:1px solid #34503e;
+ display:flex;justify-content:space-between;
+}
+</style>
+</head>
+<body>
+
+<h1>💰 AI Money Manager</h1>
+<p class="sub">Manage Your Money Smartly</p>
+
+<div class="grid">
+<div class="card">
+<small>कमाई / Income</small>
+<div class="amount" id="income">₹0</div>
+</div>
+<div class="card">
+<small>खर्च / Expenses</small>
+<div class="amount" id="expense">₹0</div>
+</div>
+<div class="card">
+<small>कर्ज / Debt</small>
+<div class="amount" id="debt">₹0</div>
+</div>
+<div class="card">
+<small>बचत / Savings</small>
+<div class="amount" id="savings">₹0</div>
+</div>
+</div>
+
+<div class="card">
+<h3>➕ नया हिसाब जोड़ें</h3>
+
+<select id="type">
+<option value="income">कमाई / Income</option>
+<option value="expense">खर्च / Expense</option>
+<option value="debt">कर्ज / Debt</option>
+<option value="savings">बचत / Savings</option>
+</select>
+
+<input id="amount" type="number" placeholder="रकम / Amount">
+<input id="note" placeholder="जानकारी / Description">
+
+<button onclick="addRecord()">Add Record</button>
+</div>
+
+<div class="card">
+<h3>📊 आपका हिसाब / History</h3>
+<div id="history">अभी कोई रिकॉर्ड नहीं है।</div>
+</div>
+
+<script>
+let records=JSON.parse(localStorage.getItem("moneyRecords")||"[]");
+
+function update(){
+ let totals={income:0,expense:0,debt:0,savings:0};
+
+ records.forEach(r=>{
+ totals[r.type]+=r.amount;
+ });
+
+ document.getElementById("income").innerText="₹"+totals.income;
+ document.getElementById("expense").innerText="₹"+totals.expense;
+ document.getElementById("debt").innerText="₹"+totals.debt;
+ document.getElementById("savings").innerText="₹"+totals.savings;
+
+ document.getElementById("history").innerHTML=
+ records.length?records.slice().reverse().map(r=>
+ `<div class="item"><span>${r.note} (${r.type})</span><b>₹${r.amount}</b></div>`
+ ).join(""):"अभी कोई रिकॉर्ड नहीं है।";
+
+ localStorage.setItem("moneyRecords",JSON.stringify(records));
+}
+
+function addRecord(){
+ let type=document.getElementById("type").value;
+ let amount=Number(document.getElementById("amount").value);
+ let note=document.getElementById("note").value.trim();
+
+ if(amount<=0 || !Number.isFinite(amount)){
+ alert("सही रकम डालें");return;
+ }
+
+ records.push({type,amount,note:note||type});
+ document.getElementById("amount").value="";
+ document.getElementById("note").value="";
+ update();
+ alert("रिकॉर्ड सेव हो गया!");
+}
+
+update();
+</script>
+</body>
+</html>
