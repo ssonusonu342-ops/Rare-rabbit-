@@ -1,6 +1,6 @@
 
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,120 +9,185 @@
 *{box-sizing:border-box}
 body{
  margin:0;padding:18px;
- background:#07120e;color:white;
+ background:#07110e;color:white;
  font-family:Arial,sans-serif;
 }
-h1{color:#38d996;text-align:center}
-.sub{text-align:center;color:#aaa}
+.container{max-width:600px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center}
+h2{color:#25d69a}
+button{
+ background:#087c55;color:white;border:0;
+ padding:12px;border-radius:9px;
+ cursor:pointer;margin:4px;
+}
+input,select{
+ width:100%;padding:13px;margin:7px 0;
+ border:1px solid #285b48;border-radius:8px;
+ background:#14251e;color:white;
+}
 .card{
- background:#13251d;padding:17px;
- border-radius:15px;margin:14px 0;
- border:1px solid #244b38;
+ background:#11251d;padding:17px;
+ border-radius:12px;margin:12px 0;
 }
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-input,select,button{
- width:100%;padding:13px;margin:7px 0;
- border-radius:9px;border:1px solid #37634c;
- font-size:16px;
-}
-input,select{background:#091710;color:white}
-button{
- background:#15965e;color:white;
- border:0;font-weight:bold;
-}
-.amount{font-size:23px;color:#38d996}
-small{color:#aaa}
-.item{
- padding:10px;border-bottom:1px solid #34503e;
+.amount{font-size:22px;color:#35e6a4}
+.entry{
+ background:#14251e;padding:12px;
+ border-radius:9px;margin:8px 0;
  display:flex;justify-content:space-between;
 }
+small{color:#a6b9ae}
 </style>
 </head>
 <body>
+<div class="container">
 
-<h1>💰 AI Money Manager</h1>
-<p class="sub">Manage Your Money Smartly</p>
+<header>
+<h2>💰 AI Money Manager</h2>
+<button onclick="changeLang()" id="lang">हिंदी</button>
+</header>
 
 <div class="grid">
 <div class="card">
-<small>कमाई / Income</small>
+<small id="l1">Income</small>
 <div class="amount" id="income">₹0</div>
 </div>
 <div class="card">
-<small>खर्च / Expenses</small>
+<small id="l2">Expenses</small>
 <div class="amount" id="expense">₹0</div>
 </div>
 <div class="card">
-<small>कर्ज / Debt</small>
+<small id="l3">Debt</small>
 <div class="amount" id="debt">₹0</div>
 </div>
 <div class="card">
-<small>बचत / Savings</small>
-<div class="amount" id="savings">₹0</div>
+<small id="l4">Savings</small>
+<div class="amount" id="saving">₹0</div>
 </div>
 </div>
 
 <div class="card">
-<h3>➕ नया हिसाब जोड़ें</h3>
+<h3 id="balanceTitle">Your Balance</h3>
+<div class="amount" id="balance">₹0</div>
+</div>
+
+<div class="card">
+<h3 id="addTitle">➕ Add New Record</h3>
 
 <select id="type">
-<option value="income">कमाई / Income</option>
-<option value="expense">खर्च / Expense</option>
-<option value="debt">कर्ज / Debt</option>
-<option value="savings">बचत / Savings</option>
+<option value="income">Income / कमाई</option>
+<option value="expense">Expense / खर्च</option>
+<option value="debt">Debt / कर्ज</option>
+<option value="saving">Savings / बचत</option>
 </select>
 
-<input id="amount" type="number" placeholder="रकम / Amount">
-<input id="note" placeholder="जानकारी / Description">
+<input id="amount" type="number" placeholder="Enter Amount ₹">
+<input id="note" type="text" placeholder="Enter Details">
 
-<button onclick="addRecord()">Add Record</button>
+<button onclick="addRecord()" id="addBtn">Add Record</button>
 </div>
 
 <div class="card">
-<h3>📊 आपका हिसाब / History</h3>
-<div id="history">अभी कोई रिकॉर्ड नहीं है।</div>
+<h3 id="historyTitle">📋 History</h3>
+<div id="history"></div>
+</div>
+
 </div>
 
 <script>
 let records=JSON.parse(localStorage.getItem("moneyRecords")||"[]");
+let hindi=false;
 
-function update(){
- let totals={income:0,expense:0,debt:0,savings:0};
-
- records.forEach(r=>{
- totals[r.type]+=r.amount;
- });
-
- document.getElementById("income").innerText="₹"+totals.income;
- document.getElementById("expense").innerText="₹"+totals.expense;
- document.getElementById("debt").innerText="₹"+totals.debt;
- document.getElementById("savings").innerText="₹"+totals.savings;
-
- document.getElementById("history").innerHTML=
- records.length?records.slice().reverse().map(r=>
- `<div class="item"><span>${r.note} (${r.type})</span><b>₹${r.amount}</b></div>`
- ).join(""):"अभी कोई रिकॉर्ड नहीं है।";
-
- localStorage.setItem("moneyRecords",JSON.stringify(records));
+function money(n){
+ return "₹"+Number(n).toLocaleString("en-IN");
 }
 
 function addRecord(){
  let type=document.getElementById("type").value;
  let amount=Number(document.getElementById("amount").value);
- let note=document.getElementById("note").value.trim();
+ let note=document.getElementById("note").value;
 
- if(amount<=0 || !Number.isFinite(amount)){
- alert("सही रकम डालें");return;
+ if(amount<=0){
+  alert("Please enter a valid amount");
+  return;
  }
 
- records.push({type,amount,note:note||type});
+ records.push({
+  id:Date.now(),
+  type,amount,note,
+  date:new Date().toLocaleDateString()
+ });
+
+ save();
  document.getElementById("amount").value="";
  document.getElementById("note").value="";
- update();
- alert("रिकॉर्ड सेव हो गया!");
 }
 
-update();
+function save(){
+ localStorage.setItem("moneyRecords",JSON.stringify(records));
+ render();
+}
+
+function removeRecord(id){
+ if(confirm("Delete this record?")){
+  records=records.filter(r=>r.id!==id);
+  save();
+ }
+}
+
+function render(){
+ let totals={income:0,expense:0,debt:0,saving:0};
+
+ records.forEach(r=>{
+  totals[r.type]+=r.amount;
+ });
+
+ document.getElementById("income").textContent=money(totals.income);
+ document.getElementById("expense").textContent=money(totals.expense);
+ document.getElementById("debt").textContent=money(totals.debt);
+ document.getElementById("saving").textContent=money(totals.saving);
+
+ document.getElementById("balance").textContent=
+ money(totals.income-totals.expense);
+
+ let labels={
+  income:hindi?"कमाई":"Income",
+  expense:hindi?"खर्च":"Expense",
+  debt:hindi?"कर्ज":"Debt",
+  saving:hindi?"बचत":"Savings"
+ };
+
+ document.getElementById("history").innerHTML=
+ records.slice().reverse().map(r=>`
+ <div class="entry">
+ <div>
+ <b>${labels[r.type]}</b><br>
+ <small>${r.note||"-"} | ${r.date}</small>
+ </div>
+ <div>
+ ${money(r.amount)}
+ <button onclick="removeRecord(${r.id})">✕</button>
+ </div>
+ </div>
+ `).join("") || "No records yet";
+}
+
+function changeLang(){
+ hindi=!hindi;
+ document.getElementById("lang").textContent=hindi?"English":"हिंदी";
+ document.getElementById("l1").textContent=hindi?"कमाई":"Income";
+ document.getElementById("l2").textContent=hindi?"खर्च":"Expenses";
+ document.getElementById("l3").textContent=hindi?"कर्ज":"Debt";
+ document.getElementById("l4").textContent=hindi?"बचत":"Savings";
+ document.getElementById("balanceTitle").textContent=hindi?"आपका बैलेंस":"Your Balance";
+ document.getElementById("addTitle").textContent=hindi?"➕ नया हिसाब जोड़ें":"➕ Add New Record";
+ document.getElementById("historyTitle").textContent=hindi?"📋 हिसाब का इतिहास":"📋 History";
+ document.getElementById("addBtn").textContent=hindi?"हिसाब जोड़ें":"Add Record";
+ render();
+}
+
+render();
 </script>
 </body>
 </html>
+
